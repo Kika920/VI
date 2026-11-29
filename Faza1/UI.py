@@ -31,124 +31,40 @@ class TerritoryDuelUI:
         self.donji_panel.place(x=0, y=660)
 
     def _kreiraj_kontrole_podesavanja(self):
-        Label(
-            self.kontrolni_panel,
-            text="Dimenzija N (2-30):",
-            bg="#F0F0F0",
-            font=("Arial", 9, "bold"),
-        ).place(x=15, y=12)
-        self.unos_n = Entry(self.kontrolni_panel, width=5)
-        # podrazumevano stavljamo na 10 kao što su oni na prezentaciji pa to posle može da se menja
-        self.unos_n.insert(0, "10")
-        self.unos_n.place(x=140, y=12)
-
-        Label(
-            self.kontrolni_panel,
-            text="Broj boja K (2-15):",
-            bg="#F0F0F0",
-            font=("Arial", 9, "bold"),
-        ).place(x=15, y=42)
-        self.unos_k = Entry(self.kontrolni_panel, width=5)
-        self.unos_k.insert(0, "8")
-        self.unos_k.place(x=140, y=42)
-
-        Label(
-            self.kontrolni_panel,
-            text="Prvi igra (tip):",
-            bg="#F0F0F0",
-            font=("Arial", 9, "bold"),
-        ).place(x=210, y=12)
-        self.tip_prvog_igraca = StringVar(value="Čovek")
-        Radiobutton(
-            self.kontrolni_panel,
-            text="Čovek",
-            variable=self.tip_prvog_igraca,
-            value="Čovek",
-            bg="#F0F0F0",
-        ).place(x=305, y=10)
-        Radiobutton(
-            self.kontrolni_panel,
-            text="Računar",
-            variable=self.tip_prvog_igraca,
-            value="Računar",
-            bg="#F0F0F0",
-        ).place(x=375, y=10)
-
-        Label(
-            self.kontrolni_panel,
-            text="Prvi na potezu:",
-            bg="#F0F0F0",
-            font=("Arial", 9, "bold"),
-        ).place(x=210, y=42)
-        self.oznaka_prvog_igraca = IntVar(value=Konstante.P1)
-        Radiobutton(
-            self.kontrolni_panel,
-            text="P1 (gore-levo)",
-            variable=self.oznaka_prvog_igraca,
-            value=Konstante.P1,
-            bg="#F0F0F0",
-        ).place(x=305, y=40)
-        Radiobutton(
-            self.kontrolni_panel,
-            text="P2 (dole-desno)",
-            variable=self.oznaka_prvog_igraca,
-            value=Konstante.P2,
-            bg="#F0F0F0",
-        ).place(x=415, y=40)
-
         Button(
-            self.kontrolni_panel,
-            text="Nova igra",
-            bg="#4A78B8",
-            fg="white",
+            self.kontrolni_panel, text="Nova igra", bg="#4A78B8", fg="white",
             font=("Arial", 10, "bold"),
             command=self.kontroler.pokreni_novu_igru,
-        ).place(x=560, y=16, width=130, height=32)
+        ).place(x=15, y=12, width=130, height=32)
 
         Button(
-            self.kontrolni_panel,
-            text="Sledeći na potezu",
-            bg="#E0E0E0",
-            fg="#222222",
-            font=("Arial", 8, "bold"),
+            self.kontrolni_panel, text="Sledeći na potezu", bg="#E0E0E0", fg="#222222",
+            font=("Arial", 9, "bold"),
             command=self.kontroler.prebaci_na_sledeceg_igraca,
-        ).place(x=560, y=52, width=130, height=22)
-
-        self.status_labela = Label(
-            self.kontrolni_panel,
-            text="",
-            bg="#F0F0F0",
-            fg="#333333",
-            font=("Arial", 9, "italic"),
-        )
-        self.status_labela.place(x=15, y=78)
+        ).place(x=155, y=12, width=150, height=32)
 
         self.rezultat_labela = Label(
-            self.kontrolni_panel,
-            text="Region P1: 0 | Region P2: 0",
-            bg="#F0F0F0",
-            fg="#111111",
-            font=("Arial", 9, "bold"),
+            self.kontrolni_panel, text="Region P1: 0 | Region P2: 0",
+            bg="#F0F0F0", fg="#111111", font=("Arial", 10, "bold"),
         )
-        self.rezultat_labela.place(x=440, y=78)
+        self.rezultat_labela.place(x=15, y=55)
 
-    def procitaj_vrednosti_unosa(self):
-        """Vraća sirove tekstualne vrednosti iz polja za unos N i K."""
-        return self.unos_n.get().strip(), self.unos_k.get().strip()
-
-    def vrati_izabrani_tip_prvog_igraca(self):
-        return self.tip_prvog_igraca.get()
-
-    def vrati_izabranog_prvog_igraca(self):
-        return self.oznaka_prvog_igraca.get()
+        self.status_labela = Label(
+            self.kontrolni_panel, text="", bg="#F0F0F0", fg="#333333",
+            font=("Arial", 9, "italic"),
+        )
+        self.status_labela.place(x=15, y=80)
 
     def prikazi_gresku(self, naslov, poruka):
         messagebox.showerror(naslov, poruka)
 
     def iscrtaj_tablu(self, stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez):
-        """Iscrtava celu N x N tablu na gornjem panelu."""
-        for widget in self.gornji_panel.winfo_children():
-            widget.destroy()
+        """Iscrtava celu N x N tablu na jednom Canvas-u (brzo i za N=30)."""
+        if not hasattr(self, "platno"):
+            self.platno = Canvas(self.gornji_panel, width=720, height=550,
+                                 bg="#EAEAEA", highlightthickness=0)
+            self.platno.place(x=0, y=0)
+        self.platno.delete("all")
 
         n = stanje.n
         velicina_table_px = 510
@@ -161,77 +77,48 @@ class TerritoryDuelUI:
                 polje = stanje.tabla[r][c]
                 x = pocetni_x + c * velicina_polja
                 y = pocetni_y + r * velicina_polja
-                je_p1 = r == 0 and c == 0 and polje.vlasnik == Konstante.P1
-                je_p2 = r == n - 1 and c == n - 1 and polje.vlasnik == Konstante.P2
+                je_p1 = r == 0 and c == 0
+                je_p2 = r == n - 1 and c == n - 1
                 self._iscrtaj_polje(polje, velicina_polja, x, y, je_p1, je_p2)
 
         self._prikazi_paletu_boja(stanje, dozvoljeni_potezi, kraj)
         self._osvezi_rezultat_i_status(stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez)
 
+    def _iscrtaj_tackicu(self, cx, cy, r, vlasnik, tekst=None, velicina_polja=0):
+        """Crna tačkica (P1) ili bela tačkica (P2); za početno polje i oznaka P1/P2."""
+        if vlasnik == Konstante.P1:
+            popuna, okvir = "black", "white"
+        else:
+            popuna, okvir = "white", "black"
+        self.platno.create_oval(cx - r, cy - r, cx + r, cy + r,
+                                fill=popuna, outline=okvir, width=2 if tekst else 1.8)
+        if tekst and velicina_polja >= 16:
+            self.platno.create_text(cx, cy, text=tekst, fill=okvir,
+                                    font=("Arial", max(6, int(velicina_polja * 0.24)), "bold"))
+
     def _iscrtaj_polje(self, polje, velicina_polja, x_poz, y_poz, je_pocetno_p1=False, je_pocetno_p2=False):
-        #Kreira i iscrtava jedno kockasto polje na Canvas-u koji smo dobili iz tkintera
+        """Iscrtava jedno polje: pozadina u boji polja + tačkica ako pripada nekom igraču."""
         boja_hex = (
             Konstante.SVE_BOJE[polje.boja_indeks]
             if 0 <= polje.boja_indeks < len(Konstante.SVE_BOJE)
             else "#FFFFFF"
         )
-
-        platno = Canvas(
-            self.gornji_panel,
-            width=velicina_polja,
-            height=velicina_polja,
-            bg=boja_hex,
-            highlightthickness=1,
-            highlightbackground="#E0E0E0",
+        self.platno.create_rectangle(
+            x_poz, y_poz, x_poz + velicina_polja, y_poz + velicina_polja,
+            fill=boja_hex, outline="#E0E0E0",
         )
-        platno.place(x=x_poz, y=y_poz)
+        cx = x_poz + velicina_polja / 2
+        cy = y_poz + velicina_polja / 2
 
-        centar = velicina_polja / 2
-
-        # Početno polje P1 se oznacava kao pocetno samo ako još uvek pripada igracu P1 
+        if polje.vlasnik == Konstante.NEUTRALNO:
+            return
         if je_pocetno_p1 and polje.vlasnik == Konstante.P1:
-            r = max(4, velicina_polja * 0.34)
-            platno.create_oval(
-                centar - r, centar - r, centar + r, centar + r,
-                fill="black", outline="white", width=2,
-            )
-            if velicina_polja >= 16:
-                font_velicina = max(6, int(velicina_polja * 0.24))
-                platno.create_text(
-                    centar, centar,
-                    text="P1", fill="white", font=("Arial", font_velicina, "bold"),
-                )
-
-        # Početno polje P2 se označava kao početno samo ako još uvek pripada igraču P2
+            self._iscrtaj_tackicu(cx, cy, max(4, velicina_polja * 0.34), Konstante.P1, "P1", velicina_polja)
         elif je_pocetno_p2 and polje.vlasnik == Konstante.P2:
-            r = max(4, velicina_polja * 0.34)
-            platno.create_oval(
-                centar - r, centar - r, centar + r, centar + r,
-                fill="white", outline="black", width=2,
-            )
-            if velicina_polja >= 16:
-                font_velicina = max(6, int(velicina_polja * 0.24))
-                platno.create_text(
-                    centar, centar,
-                    text="P2", fill="black", font=("Arial", font_velicina, "bold"),
-                )
-
-        # Ostala osvojena polja u regionu P1: crna tačkica sa belim okvirom
-        elif polje.vlasnik == Konstante.P1:
-            r = max(3.5, velicina_polja * 0.17)
-            platno.create_oval(
-                centar - r, centar - r, centar + r, centar + r,
-                fill="black", outline="white", width=1.8,
-            )
-
-        # Ostala osvojena polja u regionu P2: bela tackica sa crnim okvirom 
-        elif polje.vlasnik == Konstante.P2:
-            r = max(3.5, velicina_polja * 0.17)
-            platno.create_oval(
-                centar - r, centar - r, centar + r, centar + r,
-                fill="white", outline="black", width=1.8,
-            )
-#za kreiranje tackica moze i da se napravi posebna funkcija, a i ne mora
+            self._iscrtaj_tackicu(cx, cy, max(4, velicina_polja * 0.34), Konstante.P2, "P2", velicina_polja)
+        else:
+            self._iscrtaj_tackicu(cx, cy, max(3.5, velicina_polja * 0.17), polje.vlasnik)
+            
     def _prikazi_paletu_boja(self, stanje, dozvoljeni_potezi, kraj):
         #Iscrtava dugmad za izbor jedne od K boja
 
