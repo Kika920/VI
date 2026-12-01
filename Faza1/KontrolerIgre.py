@@ -1,7 +1,7 @@
 # KontrolerIgre.py
 import Konstante
 import LogikaIgre
-from UI import TerritoryDuelUI
+from UI import UI
 from PocetniProzor import PocetniProzor
 
 class KontrolerIgre:
@@ -12,7 +12,7 @@ class KontrolerIgre:
         self.poslednji_potez = None
         self.pocetni_prozor = None
         self.poslednji_unos = None  # pamti poslednje unete parametre za sledeće otvaranje
-        self.ui = TerritoryDuelUI(prozor, self)
+        self.ui = UI(prozor, self)
         self.prozor.withdraw()
         self.otvori_pocetni_prozor()
 
@@ -51,9 +51,10 @@ class KontrolerIgre:
         self.poslednji_unos = {"n": str(n), "k": str(k), "tip": tip_prvog, "prvi": prvi_igrac}
         return n, k, prvi_igrac, tipovi_igraca
 
-    def pokreni_novu_igru(self):
-        self.otvori_pocetni_prozor()
-
+  
+    #    def pokreni_novu_igru(self):
+     #   self.otvori_pocetni_prozor()
+                                        
     def pokreni_igru(self, n, k, prvi_igrac, tipovi_igraca):
         self.poslednji_potez = None
         self.stanje = LogikaIgre.kreiraj_pocetno_stanje(n, k, prvi_igrac, tipovi_igraca)

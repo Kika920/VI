@@ -6,7 +6,7 @@ from StanjeIgre import StanjeIgre
 
 
 def kreiraj_pocetno_stanje(n, k, prvi_igrac=Konstante.P1, tipovi_igraca=None):
-    #Kreira početnu tablu i početno stanje igre uz očuvanje pravila početnih regiona
+    """Kreira početnu tablu i inicijalizuje početne regione oba igrača preko BFS-a."""
     tabla = []
     for r in range(n):
         red_polja = []
@@ -15,13 +15,19 @@ def kreiraj_pocetno_stanje(n, k, prvi_igrac=Konstante.P1, tipovi_igraca=None):
             red_polja.append(Polje(r, c, nasumicna_boja, Konstante.NEUTRALNO))
         tabla.append(red_polja)
 
-    # P1 i P2 ne smeju da imaju istu boju
+    # P1 i P2 ne smeju da imaju istu početnu boju
     boja_p1 = tabla[0][0].boja_indeks
     if tabla[n - 1][n - 1].boja_indeks == boja_p1:
         tabla[n - 1][n - 1].boja_indeks = (boja_p1 + 1) % k
     boja_p2 = tabla[n - 1][n - 1].boja_indeks
 
-    # Ograničavamo početni region na tačno 1 polje: susedi početnih polja ne smeju imati istu boju
+    # Inicijalizujemo početne regione (sva povezana polja iste boje od početnog ugla)
+    _inicijalizuj_region(tabla, n, 0, 0, boja_p1, Konstante.P1)
+    _inicijalizuj_region(tabla, n, n - 1, n - 1, boja_p2, Konstante.P2)
+
+    return StanjeIgre(n, k, tabla, prvi_igrac, tipovi_igraca)
+    """ 
+    # asistent kaze da nije potrebno da sada pravimo ograničenje za boje tako da uvek počnemo sa jednim poljem već kome se posreći, posreći se
     for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
         nr1, nc1 = 0 + dr, 0 + dc
         if 0 <= nr1 < n and 0 <= nc1 < n and tabla[nr1][nc1].boja_indeks == boja_p1:
@@ -30,15 +36,11 @@ def kreiraj_pocetno_stanje(n, k, prvi_igrac=Konstante.P1, tipovi_igraca=None):
         nr2, nc2 = (n - 1) + dr, (n - 1) + dc
         if 0 <= nr2 < n and 0 <= nc2 < n and tabla[nr2][nc2].boja_indeks == boja_p2:
             tabla[nr2][nc2].boja_indeks = (boja_p2 + 1) % k
+     """
 
-    tabla[0][0].vlasnik = Konstante.P1
-    tabla[n - 1][n - 1].vlasnik = Konstante.P2
 
-    return StanjeIgre(n, k, tabla, prvi_igrac, tipovi_igraca)
-
-#trenutno je ne koristimo jer sam ogranicila igrace na samo jedno polje na pocetku, ako asistent kaze da mogu da zuzmem vise polja na pocetku vraticemo je
 def _inicijalizuj_region(tabla, n, start_r, start_c, ciljna_boja, vlasnik):
-  
+    #Proširuje početni region igrača na sva povezana susedna polja iste početne boje.
     red_cekanja = deque([(start_r, start_c)])
     poseceno = {(start_r, start_c)}
 
@@ -55,7 +57,6 @@ def _inicijalizuj_region(tabla, n, start_r, start_c, ciljna_boja, vlasnik):
                 ):
                     poseceno.add((nr, nc))
                     red_cekanja.append((nr, nc))
-
 
 def vrati_trenutnu_boju_igraca(stanje, igrac):
     #Vraća indeks boje koju trenutno ima region zadatog igrača.
@@ -99,14 +100,14 @@ def odredi_dozvoljene_poteze(stanje):
 
 
 def proveri_ispravnost_poteza(stanje, izabrana_boja):
-    """Proverava da li je unos poteza (indeks boje) ispravan za trenutno stanje."""
+    #Proverava da li je unos poteza (indeks boje) ispravan za trenutno stanje.
     if not (0 <= izabrana_boja < stanje.k):
         return False
     return izabrana_boja in odredi_dozvoljene_poteze(stanje)
 
 
 def izracunaj_velicinu_regiona(stanje, igrac):
-    """Broji koliko polja na tabli pripada zadatom igraču."""
+    #Broji koliko polja na tabli pripada zadatom igraču
     brojac = 0
     for red in stanje.tabla:
         for polje in red:

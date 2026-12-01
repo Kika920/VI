@@ -9,7 +9,6 @@ class StanjeIgre:
         self.tabla = tabla_polja  # Matrica objekata klase Polje [n][n]
         self.na_potezu = na_potezu  # Konstante.P1 ili Konstante.P2
         self.tipovi_igraca = tipovi_igraca or {
-            #mogu da igraju i dva coveka ako ne prosledim tip igraca 
             Konstante.P1: "Čovek",
             Konstante.P2: "Čovek",
         }

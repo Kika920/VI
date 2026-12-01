@@ -4,7 +4,7 @@ from tkinter import messagebox
 import Konstante
 
 
-class TerritoryDuelUI:
+class UI:
     #Kompletan Tkinter interfejs — iscrtava tablu, dugmad, paletu boja i prikaz rezultata
 
     def __init__(self, prozor, kontroler):
@@ -34,7 +34,7 @@ class TerritoryDuelUI:
         Button(
             self.kontrolni_panel, text="Nova igra", bg="#4A78B8", fg="white",
             font=("Arial", 10, "bold"),
-            command=self.kontroler.pokreni_novu_igru,
+            command=self.kontroler.otvori_pocetni_prozor,
         ).place(x=15, y=12, width=130, height=32)
 
         Button(
