@@ -1,8 +1,8 @@
-# KontrolerIgre.py
 import Konstante
 import LogikaIgre
 from UI import UI
 from PocetniProzor import PocetniProzor
+
 
 class KontrolerIgre:
 
@@ -16,45 +16,6 @@ class KontrolerIgre:
         self.prozor.withdraw()
         self.otvori_pocetni_prozor()
 
-    def validiraj_pocetne_parametre(self):
-        #Validira N, K i konfiguraciju igrača iz početnog prozora.
-        dijalog = self.pocetni_prozor
-        raw_n, raw_k = dijalog.procitaj_vrednosti_unosa()
-        try:
-            n = int(raw_n)
-            k = int(raw_k)
-        except ValueError:
-            dijalog.prikazi_gresku("Greška pri unosu", "N i K moraju biti celi brojevi!")
-            return None
-
-        if not (Konstante.MIN_N <= n <= Konstante.MAX_N):
-            dijalog.prikazi_gresku(
-                "Greška pri unosu",
-                f"Dimenzija N mora biti između {Konstante.MIN_N} i {Konstante.MAX_N}.",
-            )
-            return None
-
-        if not (Konstante.MIN_K <= k <= Konstante.MAX_K):
-            dijalog.prikazi_gresku(
-                "Greška pri unosu",
-                f"Broj boja K mora biti između {Konstante.MIN_K} i {Konstante.MAX_K}.",
-            )
-            return None
-
-        prvi_igrac = dijalog.vrati_izabranog_prvog_igraca()
-        drugi_igrac = Konstante.P2 if prvi_igrac == Konstante.P1 else Konstante.P1
-
-        tip_prvog = dijalog.vrati_izabrani_tip_prvog_igraca()
-        tip_drugog = "Računar" if tip_prvog == "Čovek" else "Čovek"
-
-        tipovi_igraca = {prvi_igrac: tip_prvog, drugi_igrac: tip_drugog}
-        self.poslednji_unos = {"n": str(n), "k": str(k), "tip": tip_prvog, "prvi": prvi_igrac}
-        return n, k, prvi_igrac, tipovi_igraca
-
-  
-    #    def pokreni_novu_igru(self):
-     #   self.otvori_pocetni_prozor()
-                                        
     def pokreni_igru(self, n, k, prvi_igrac, tipovi_igraca):
         self.poslednji_potez = None
         self.stanje = LogikaIgre.kreiraj_pocetno_stanje(n, k, prvi_igrac, tipovi_igraca)
@@ -74,19 +35,49 @@ class KontrolerIgre:
             self.prozor.destroy()
 
     def potvrdi_pocetne_parametre(self):
-        #Poziva se dugmetom "Započni igru"
-        if self.pocetni_prozor is None:
+        # Validira N, K i konfiguraciju igrača iz početnog prozora i pokreće igru.
+        dijalog = self.pocetni_prozor
+        if dijalog is None:
             return
-        parametri = self.validiraj_pocetne_parametre()
-        if not parametri:
+
+        raw_n, raw_k = dijalog.procitaj_vrednosti_unosa()
+        try:
+            n = int(raw_n)
+            k = int(raw_k)
+        except ValueError:
+            dijalog.prikazi_gresku("Greška pri unosu", "N i K moraju biti celi brojevi!")
             return
-        self.pocetni_prozor.zatvori()
+
+        if not (Konstante.MIN_N <= n <= Konstante.MAX_N):
+            dijalog.prikazi_gresku(
+                "Greška pri unosu",
+                f"Dimenzija N mora biti između {Konstante.MIN_N} i {Konstante.MAX_N}.",
+            )
+            return
+
+        if not (Konstante.MIN_K <= k <= Konstante.MAX_K):
+            dijalog.prikazi_gresku(
+                "Greška pri unosu",
+                f"Broj boja K mora biti između {Konstante.MIN_K} i {Konstante.MAX_K}.",
+            )
+            return
+
+        prvi_igrac = dijalog.vrati_izabranog_prvog_igraca()
+        drugi_igrac = Konstante.P2 if prvi_igrac == Konstante.P1 else Konstante.P1
+
+        tip_prvog = dijalog.vrati_izabrani_tip_prvog_igraca()
+        tip_drugog = "Računar" if tip_prvog == "Čovek" else "Čovek"
+
+        tipovi_igraca = {prvi_igrac: tip_prvog, drugi_igrac: tip_drugog}
+        self.poslednji_unos = {"n": str(n), "k": str(k), "tip": tip_prvog, "prvi": prvi_igrac}
+
+        dijalog.zatvori()
         self.pocetni_prozor = None
         self.prozor.deiconify()
-        self.pokreni_igru(*parametri)
-    
+        self.pokreni_igru(n, k, prvi_igrac, tipovi_igraca)
+
     def _preuzmi_ulaz_poteza(self, trenutni_igrac, izabrana_boja):
-        #Proverava da li je trenutni igrač na potezu ljudski igrač.
+        # Proverava da li je trenutni igrač na potezu ljudski igrač.
         if not self.stanje:
             return None
         tipovi = getattr(self.stanje, "tipovi_igraca", None) or {}
@@ -95,13 +86,13 @@ class KontrolerIgre:
         return izabrana_boja
 
     def validiraj_potez(self, izabrana_boja):
-        #Proverava da li je izabrana boja dozvoljen potez u trenutnom stanju.
+        # Proverava da li je izabrana boja dozvoljen potez u trenutnom stanju.
         if izabrana_boja is None or self.stanje is None:
             return False
         return LogikaIgre.proveri_ispravnost_poteza(self.stanje, izabrana_boja)
 
     def obradi_klik_na_boju(self, izabrana_boja):
-        #Obrađuje klik igrača na dugme određene boje u paleti.
+        # Obrađuje klik igrača na dugme određene boje u paleti.
         if not self.stanje:
             return
 
@@ -134,7 +125,7 @@ class KontrolerIgre:
             )
 
     def prebaci_na_sledeceg_igraca(self):
-        #Ručno prebacuje potez na drugog igrača inace ne bi bilo potrebno ali ako jos ne implementiramo igru racunara moram da ga preskocim nekako
+        # Ručno prebacuje potez na drugog igrača (korisno dok logika računara nije implementirana).
         if not self.stanje:
             return
         self.stanje.na_potezu = (
@@ -144,7 +135,7 @@ class KontrolerIgre:
         self.osvezi_prikaz()
 
     def osvezi_prikaz(self):
-        #Prikazuje trenutno stanje igre u UI-ju.
+        # Prikazuje trenutno stanje igre u UI-ju.
         if not self.stanje:
             return
 

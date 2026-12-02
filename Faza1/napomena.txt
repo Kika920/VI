@@ -1,3 +1,0 @@
-Ako sve treba da bude po pdf-u promenicu i nazive funkcija
-U KontrolerIgre je sama igra kojoj prosledjujem sve parametre, main je samo poziva
-LogikaIgre sadrzi pravila igre, funkcije koje poziva KontrolerIgre

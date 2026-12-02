@@ -59,7 +59,7 @@ class UI:
         messagebox.showerror(naslov, poruka)
 
     def iscrtaj_tablu(self, stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez):
-        """Iscrtava celu N x N tablu na jednom Canvas-u (brzo i za N=30)."""
+        #Iscrtava celu N x N tablu na jednom Canvas-u
         if not hasattr(self, "platno"):
             self.platno = Canvas(self.gornji_panel, width=720, height=550,
                                  bg="#EAEAEA", highlightthickness=0)
