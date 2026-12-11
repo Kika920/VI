@@ -1,5 +1,6 @@
 from collections import deque
 import random
+import copy
 import Konstante
 from Polje import Polje
 from StanjeIgre import StanjeIgre
@@ -38,7 +39,21 @@ def kreiraj_pocetno_stanje(n, k, prvi_igrac=Konstante.P1, tipovi_igraca=None):
             tabla[nr2][nc2].boja_indeks = (boja_p2 + 1) % k
      """
 
+def generisi_naredna_stanja(stanje):
+    """
+    Za svaku dozvoljenu boju u trenutnom stanju formira novo stanje igre.
+    Vraća listu torki: (izabrana_boja, novo_stanje).
+    """
+    naredna_stanja = []
+    dozvoljene_boje = odredi_dozvoljene_poteze(stanje)
 
+    for boja in dozvoljene_boje:
+        # Kopiramo stanje da ne bismo pokvarili postojeće stanje igre
+        novo_stanje = copy.deepcopy(stanje)
+        if primeni_potez(novo_stanje, boja):
+            naredna_stanja.append((boja, novo_stanje))
+
+    return naredna_stanja
 def _inicijalizuj_region(tabla, n, start_r, start_c, ciljna_boja, vlasnik):
     #Proširuje početni region igrača na sva povezana susedna polja iste početne boje.
     red_cekanja = deque([(start_r, start_c)])
