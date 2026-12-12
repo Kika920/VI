@@ -1,6 +1,3 @@
-# KontrolerIgre.py
-# Glavni kontroler koji povezuje logiku igre, čuvanje/učitavanje i korisnički interfejs.
-
 from tkinter import filedialog
 import Konstante
 import LogikaIgre
@@ -84,13 +81,14 @@ class KontrolerIgre:
             return
 
         prvi_igrac = dijalog.vrati_izabranog_prvog_igraca()
-        drugi_igrac = Konstante.P2 if prvi_igrac == Konstante.P1 else Konstante.P1
 
-        tip_prvog = dijalog.vrati_izabrani_tip_prvog_igraca()
-        tip_drugog = "Računar" if tip_prvog == "Čovek" else "Čovek"
-
-        tipovi_igraca = {prvi_igrac: tip_prvog, drugi_igrac: tip_drugog}
-        self.poslednji_unos = {"n": str(n), "k": str(k), "tip": tip_prvog, "prvi": prvi_igrac}
+        # Svaki igrač bira svoj tip nezavisno (oba mogu biti Čovek)
+        tip_p1, tip_p2 = dijalog.vrati_izabrane_tipove_igraca()
+        tipovi_igraca = {Konstante.P1: tip_p1, Konstante.P2: tip_p2}
+        self.poslednji_unos = {
+            "n": str(n), "k": str(k),
+            "tip_p1": tip_p1, "tip_p2": tip_p2, "prvi": prvi_igrac,
+        }
 
         dijalog.zatvori()
         self.pocetni_prozor = None
@@ -98,7 +96,7 @@ class KontrolerIgre:
         self.pokreni_igru(n, k, prvi_igrac, tipovi_igraca)
 
     def _preuzmi_ulaz_poteza(self, trenutni_igrac, izabrana_boja):
-        # Proverava da li je igrač na potezu ljudski igrač (Čovek)
+        # Proverava da li je igrač na potezu covek
         if not self.stanje:
             return None
         tipovi = getattr(self.stanje, "tipovi_igraca", None) or {}
