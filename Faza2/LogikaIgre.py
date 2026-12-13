@@ -1,6 +1,3 @@
-# LogikaIgre.py
-# Pravila igre, generisanje početnog stanja, dozvoljeni potezi, operator promene stanja i kraj igre.
-
 from collections import deque
 import random
 import copy
@@ -53,7 +50,6 @@ def _inicijalizuj_region(tabla, n, start_r, start_c, ciljna_boja, vlasnik):
 
 
 def vrati_trenutnu_boju_igraca(stanje, igrac):
-    # Vraća trenutnu boju regiona igrača tako što pronađe prvo njegovo polje na tabli
     for r in range(stanje.n):
         for c in range(stanje.n):
             if stanje.tabla[r][c].vlasnik == igrac:
@@ -66,7 +62,6 @@ def vrati_trenutnu_boju_igraca(stanje, igrac):
 
 
 def odredi_dozvoljene_poteze(stanje):
-    # Određuje sve dozvoljene boje za igrača na potezu (neutralni susedi nove boje ili boja susednog protivnika)
     igrac = stanje.na_potezu
     protivnik = Konstante.P2 if igrac == Konstante.P1 else Konstante.P1
 
@@ -99,8 +94,7 @@ def odredi_dozvoljene_poteze(stanje):
     return sorted(list(dozvoljene_boje))
 
 
-def proveri_valjanost_poteza(stanje, izabrana_boja):
-    # Proverava da li je izabrana boja valjan (dozvoljen) potez za trenutno stanje igre
+def proveri_ispravnost_poteza(stanje, izabrana_boja):
     if not isinstance(izabrana_boja, int) or isinstance(izabrana_boja, bool):
         return False
     if not (0 <= izabrana_boja < stanje.k):
@@ -108,13 +102,8 @@ def proveri_valjanost_poteza(stanje, izabrana_boja):
     return izabrana_boja in odredi_dozvoljene_poteze(stanje)
 
 
-# Zadržan naziv radi kompatibilnosti sa postojećim pozivima u kontroleru
-def proveri_ispravnost_poteza(stanje, izabrana_boja):
-    return proveri_valjanost_poteza(stanje, izabrana_boja)
-
 
 def izracunaj_velicinu_regiona(stanje, igrac):
-    # Broji koliko polja na tabli trenutno pripada zadatom igraču
     brojac = 0
     for red in stanje.tabla:
         for polje in red:
@@ -153,7 +142,7 @@ def proveri_kraj_igre(stanje):
 
 def primeni_potez(stanje, izabrana_boja):
     # Menja boju svih polja regiona igrača, BFS-om osvaja povezana polja izabrane boje i menja potez
-    if not proveri_valjanost_poteza(stanje, izabrana_boja):
+    if not proveri_ispravnost_poteza(stanje, izabrana_boja):
         return False
 
     igrac = stanje.na_potezu
@@ -192,9 +181,8 @@ def primeni_potez(stanje, izabrana_boja):
 
     return True
 
-
+#ovo treba za kasnije 
 def formiraj_sva_naredna_stanja(stanje):
-    # Formira listu svih mogućih narednih stanja (boja, novo_stanje) za svaku dozvoljenu boju
     naredna_stanja = []
     dozvoljene_boje = odredi_dozvoljene_poteze(stanje)
 
@@ -206,6 +194,6 @@ def formiraj_sva_naredna_stanja(stanje):
     return naredna_stanja
 
 
-# Zadržan naziv radi kompatibilnosti sa trećom fazom / ranijim pozivima
+#priprema za 3. faza
 def generisi_naredna_stanja(stanje):
     return formiraj_sva_naredna_stanja(stanje)

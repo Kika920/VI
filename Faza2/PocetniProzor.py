@@ -2,7 +2,6 @@ from tkinter import *
 from tkinter import messagebox
 import Konstante
 
-
 class PocetniProzor:
 
     def __init__(self, roditelj, kontroler, podrazumevano=None):
@@ -22,18 +21,15 @@ class PocetniProzor:
         y = (self.prozor.winfo_screenheight() - visina) // 2
         self.prozor.geometry(f"{sirina}x{visina}+{x}+{y}")
 
-        # Naslov igre
         Label(self.prozor, text="Borba za teritoriju", bg="#F0F0F0",
               fg="#1F497D", font=("Arial", 16, "bold")).place(x=0, y=15, width=sirina)
 
-        # Unos dimenzije table N
         Label(self.prozor, text=f"Dimenzija table N ({Konstante.MIN_N}-{Konstante.MAX_N}):",
               bg="#F0F0F0", font=("Arial", 10, "bold")).place(x=20, y=65)
         self.unos_n = Entry(self.prozor, width=6)
         self.unos_n.insert(0, p["n"])
         self.unos_n.place(x=290, y=65)
 
-        # Unos broja boja K
         Label(self.prozor, text=f"Broj boja K ({Konstante.MIN_K}-{Konstante.MAX_K}):",
               bg="#F0F0F0", font=("Arial", 10, "bold")).place(x=20, y=100)
         self.unos_k = Entry(self.prozor, width=6)
@@ -67,13 +63,11 @@ class PocetniProzor:
         Radiobutton(self.prozor, text="P2 (dole-desno)", variable=self.prvi_igrac,
                     value=Konstante.P2, bg="#F0F0F0").place(x=200, y=233)
 
-        # Dugme za pokretanje nove igre sa unetim parametrima
         Button(self.prozor, text="Započni igru", bg="#4A78B8", fg="white",
                font=("Arial", 10, "bold"),
                command=self.kontroler.potvrdi_pocetne_parametre
                ).place(x=35, y=280, width=145, height=38)
 
-        # Dugme za učitavanje sačuvane igre direktno sa početnog ekrana
         Button(self.prozor, text="Učitaj igru", bg="#FF9800", fg="white",
                font=("Arial", 10, "bold"),
                command=self.kontroler.ucitaj_igru

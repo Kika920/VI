@@ -1,6 +1,3 @@
-# UI.py
-# Tkinter korisnički interfejs za prikaz table, rezultata, statusa i palete boja.
-
 from tkinter import *
 from tkinter import messagebox
 import Konstante
@@ -33,33 +30,23 @@ class UI:
         self.donji_panel.place(x=0, y=660)
 
     def _kreiraj_kontrole_podesavanja(self):
-        # Dugme za otvaranje početnog prozora i pokretanje nove igre
         Button(
             self.kontrolni_panel, text="Nova igra", bg="#4A78B8", fg="white",
             font=("Arial", 10, "bold"),
             command=self.kontroler.otvori_pocetni_prozor,
         ).place(x=15, y=12, width=130, height=32)
 
-        # Dugme za ručno prebacivanje poteza na drugog igrača
         Button(
             self.kontrolni_panel, text="Sledeći na potezu", bg="#E0E0E0", fg="#222222",
             font=("Arial", 9, "bold"),
             command=self.kontroler.prebaci_na_sledeceg_igraca,
         ).place(x=155, y=12, width=150, height=32)
 
-        # Dugme za čuvanje trenutnog stanja u JSON datoteku
         Button(
             self.kontrolni_panel, text="Sačuvaj", bg="#4CAF50", fg="white",
             font=("Arial", 9, "bold"),
             command=self.kontroler.sacuvaj_igru,
         ).place(x=315, y=12, width=95, height=32)
-
-        # Dugme za učitavanje je dostupno u početnom prozoru; po želji se može odkomentarisati i ovde
-        # Button(
-        #     self.kontrolni_panel, text="Učitaj", bg="#FF9800", fg="white",
-        #     font=("Arial", 9, "bold"),
-        #     command=self.kontroler.ucitaj_igru,
-        # ).place(x=420, y=12, width=95, height=32)
 
         self.rezultat_labela = Label(
             self.kontrolni_panel, text="Region P1: 0 | Region P2: 0",
@@ -74,11 +61,9 @@ class UI:
         self.status_labela.place(x=15, y=80)
 
     def prikazi_gresku(self, naslov, poruka):
-        # Prikazuje prozor sa porukom o grešci
         messagebox.showerror(naslov, poruka)
 
     def iscrtaj_tablu(self, stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez):
-        # Iscrtava celu tablu N x N, paletu boja i statusne informacije
         if not hasattr(self, "platno"):
             self.platno = Canvas(self.gornji_panel, width=720, height=550,
                                  bg="#EAEAEA", highlightthickness=0)
@@ -104,7 +89,6 @@ class UI:
         self._osvezi_rezultat_i_status(stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez)
 
     def _iscrtaj_tackicu(self, cx, cy, r, vlasnik, tekst=None, velicina_polja=0):
-        # Iscrtava oznaku pripadnosti polja za P1 (crna) ili P2 (bela)
         if vlasnik == Konstante.P1:
             popuna, okvir = "black", "white"
         else:
@@ -116,7 +100,6 @@ class UI:
                                     font=("Arial", max(6, int(velicina_polja * 0.24)), "bold"))
 
     def _iscrtaj_polje(self, polje, velicina_polja, x_poz, y_poz, je_pocetno_p1=False, je_pocetno_p2=False):
-        # Iscrtava jedno polje table i oznaku vlasnika ako polje nije neutralno
         boja_hex = (
             Konstante.SVE_BOJE[polje.boja_indeks]
             if 0 <= polje.boja_indeks < len(Konstante.SVE_BOJE)
@@ -139,7 +122,6 @@ class UI:
             self._iscrtaj_tackicu(cx, cy, max(3.5, velicina_polja * 0.17), polje.vlasnik)
 
     def _prikazi_paletu_boja(self, stanje, dozvoljeni_potezi, kraj):
-        # Iscrtava K dugmadi za izbor boje; nedozvoljene boje označava sa ✕
         for widget in self.donji_panel.winfo_children():
             widget.destroy()
 
@@ -180,7 +162,6 @@ class UI:
             )
 
     def _osvezi_rezultat_i_status(self, stanje, dozvoljeni_potezi, broj_p1, broj_p2, kraj, razlog, poslednji_potez):
-        # Ažurira prikaz veličine regiona oba igrača i poruku ko je na potezu
         self.rezultat_labela.config(
             text=f"Region P1: {broj_p1} | Region P2: {broj_p2}"
         )
@@ -205,5 +186,4 @@ class UI:
             )
 
     def prikazi_poruku_statusa(self, tekst, boja="#222222"):
-        # Ispisuje statusnu poruku u gornjem panelu
         self.status_labela.config(text=tekst, fg=boja)

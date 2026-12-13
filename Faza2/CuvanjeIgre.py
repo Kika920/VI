@@ -9,7 +9,7 @@ from StanjeIgre import StanjeIgre
 
 
 def napravi_recnik_stanja(stanje):
-    # Pretvara objekat StanjeIgre u rečnik formata traženog u zadatku
+    # Pretvara objekat StanjeIgre u rečnik formata traženog u opisu zadatku
     paleta = {
         str(i): Konstante.SVE_BOJE[i]
         for i in range(stanje.k)
@@ -50,7 +50,6 @@ def ucitaj_stanje_iz_fajla(putanja_fajla, tipovi_igraca=None):
     with open(putanja_fajla, "r", encoding="utf-8") as f:
         podaci = json.load(f)
 
-    # 1. Provera osnovnih ključeva u JSON objektu
     if not isinstance(podaci, dict):
         raise ValueError("JSON fajl mora sadržati objekat.")
     for kljuc in ("palette", "board", "current_player"):
@@ -61,11 +60,11 @@ def ucitaj_stanje_iz_fajla(putanja_fajla, tipovi_igraca=None):
     tabla_json = podaci["board"]
     igrac_na_potezu = podaci["current_player"]
 
-    # 2. Provera igrača koji je sledeći na potezu
+    # Provera igrača koji je sledeći na potezu
     if igrac_na_potezu not in (Konstante.P1, Konstante.P2):
         raise ValueError("Vrednost 'current_player' mora biti 1 ili 2.")
 
-    # 3. Provera dimenzije table N i broja boja K
+    # Provera dimenzije table N i broja boja K
     if not isinstance(tabla_json, list) or len(tabla_json) < Konstante.MIN_N:
         raise ValueError("Tabla nije validna lista redova.")
 
@@ -85,7 +84,7 @@ def ucitaj_stanje_iz_fajla(putanja_fajla, tipovi_igraca=None):
         if str(i) not in paleta or not isinstance(paleta[str(i)], str):
             raise ValueError(f"Nedostaje ili je neispravna boja '{i}' u paleti.")
 
-    # 4. Provera svakog polja u matrici i formiranje matrice objekata Polje
+    # Provera svakog polja u matrici i formiranje matrice objekata Polje
     tabla_polja = []
     for r in range(n):
         red = tabla_json[r]
@@ -126,8 +125,5 @@ def ucitaj_stanje_iz_fajla(putanja_fajla, tipovi_igraca=None):
     return StanjeIgre(n, k, tabla_polja, igrac_na_potezu, konacni_tipovi)
     # Koristimo prosleđene uloge iz stare igre ako postoje; inače podrazumevano Čovek vs Čovek
    
-
-
 def kloniraj_stanje(stanje):
-    # Pravi nezavisnu duboku kopiju stanja igre kako se original ne bi menjao
     return copy.deepcopy(stanje)

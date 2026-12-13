@@ -38,14 +38,12 @@ class KontrolerIgre:
         self.osvezi_prikaz()
 
     def otvori_pocetni_prozor(self):
-        # Otvara prozor za podešavanje nove igre ili ga podiže ako je već otvoren
         if self.pocetni_prozor is not None:
             self.pocetni_prozor.podigni()
             return
         self.pocetni_prozor = PocetniProzor(self.prozor, self, self.poslednji_unos)
 
     def zatvori_pocetni_prozor(self):
-        # Zatvara početni prozor, a ako igra nije pokrenuta gasi celu aplikaciju
         if self.pocetni_prozor is not None:
             self.pocetni_prozor.zatvori()
             self.pocetni_prozor = None
@@ -53,7 +51,6 @@ class KontrolerIgre:
             self.prozor.destroy()
 
     def potvrdi_pocetne_parametre(self):
-        # Validira N, K i konfiguraciju igrača iz početnog prozora i pokreće NOVU igru
         dijalog = self.pocetni_prozor
         if dijalog is None:
             return
@@ -111,7 +108,6 @@ class KontrolerIgre:
         return LogikaIgre.proveri_ispravnost_poteza(self.stanje, izabrana_boja)
 
     def obradi_klik_na_boju(self, izabrana_boja):
-        # Obrađuje klik igrača na dugme određene boje u donjoj paleti
         if not self.stanje:
             return
 
@@ -144,7 +140,7 @@ class KontrolerIgre:
             )
 
     def prebaci_na_sledeceg_igraca(self):
-        # Ručno prebacuje potez na drugog igrača (korisno dok logika računara nije implementirana)
+        # Ručno prebacuje potez na drugog igrača (dok ne implentiramo igru racunra)
         if not self.stanje:
             return
         self.stanje.na_potezu = (
@@ -154,7 +150,6 @@ class KontrolerIgre:
         self.osvezi_prikaz()
 
     def osvezi_prikaz(self):
-        # Izračunava podatke o stanju i traži od UI-ja da ponovo iscta tablu
         if not self.stanje:
             return
 
@@ -197,7 +192,6 @@ class KontrolerIgre:
             self.ui.prikazi_gresku("Greška pri čuvanju", str(greska))
 
     def ucitaj_igru(self):
-        # Učitava sačuvano stanje iz JSON fajla i vraća tačno iste tipove (Čovek/Računar) iz prethodne igre
         putanja = filedialog.askopenfilename(
             title="Učitaj stanje igre",
             filetypes=[("JSON fajlovi", "*.json"), ("Svi fajlovi", "*.*")],
@@ -205,7 +199,6 @@ class KontrolerIgre:
         if not putanja:
             return
 
-        # Ako trenutno postoji igra, uzimamo njene tipove; inače koristimo zapamćene iz prethodne igre
         if self.stanje is not None and getattr(self.stanje, "tipovi_igraca", None):
             tipovi_za_nastavak = dict(self.stanje.tipovi_igraca)
         else:
